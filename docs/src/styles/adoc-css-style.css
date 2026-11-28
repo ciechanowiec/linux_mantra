@@ -114,6 +114,15 @@ a:hover {
     background: var(--ad-link-hover-bg);
 }
 
+/* A table cell sets its lines closer together than the tint of a hovered link
+   is tall, so the tint of a link on a cell's second line reached into the line
+   above and covered its underline. In a cell the tint leaves the top 0.2em of
+   the link clear, which stays above the letters and within the link's own
+   line. */
+#content table.tableblock a[href]:hover {
+    background: linear-gradient(transparent 0.2em, var(--ad-link-hover-bg) 0.2em);
+}
+
 a.anchor {
     border-bottom: 0;
 }
