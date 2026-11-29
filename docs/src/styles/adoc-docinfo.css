@@ -118,6 +118,12 @@
     padding-left: 1.3rem;
 }
 
+/* The document stylesheet draws the markers of these lists in a column inside
+   the list, so the room left for a hanging marker would only push them right. */
+.xref-preview .olist > ol:is(:not([reversed]), [start]) {
+    padding-left: 0;
+}
+
 .xref-preview ul.xref-preview__contents {
     list-style: none;
     padding-left: 0;

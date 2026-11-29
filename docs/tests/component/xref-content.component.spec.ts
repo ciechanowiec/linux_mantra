@@ -33,6 +33,23 @@ const DOCUMENT: string = `
         <div class="sect2"><h3 id="child-two">3.2. Child two</h3></div>
       </div>
     </div>
+    <style>
+      .olist > ol { --ad-ol-marker: upper-alpha; }
+      .olist .olist > ol { --ad-ol-marker: upper-roman; }
+      .olist .olist .olist > ol { --ad-ol-marker: lower-greek; }
+    </style>
+    <div class="sect1">
+      <h2 id="lists">4. Lists</h2>
+      <div class="sectionbody">
+        <div class="olist"><ol><li><p>An item holding a table.</p>
+          <table class="tableblock"><tbody><tr>
+            <td class="tableblock"><p class="tableblock"><a id="cases"></a>Cases</p></td>
+            <td class="tableblock"><div class="content"><div class="olist"><ol><li><p>A case</p>
+              <div class="olist"><ol><li><p>A subcase</p></li></ol></div></li></ol></div></div></td>
+          </tr></tbody></table></li></ol></div>
+        <ol><li id="plain-item">A plain item<ol><li>A plain subitem</li></ol></li></ol>
+      </div>
+    </div>
     <h2 id="loose">Loose heading</h2>
     <a id="empty"></a>
     <div class="paragraph"><p id="after-empty">Text after an empty anchor.</p></div>
@@ -49,8 +66,14 @@ const link = (href: string): HTMLAnchorElement => {
 const preview = (href: string): string | undefined => {
   const link: HTMLAnchorElement = document.createElement('a')
   link.setAttribute('href', href)
-  return previewContentOf(document, link)?.getHTML()
+  return previewContentOf(document, globalThis, link)?.getHTML()
 }
+
+const counterStyles = (href: string): readonly string[] =>
+  Array.from(
+    previewContentOf(document, globalThis, link(href))?.querySelectorAll('ol') ?? [],
+    (list: HTMLOListElement) => list.style.getPropertyValue('--ad-ol-marker'),
+  )
 
 render(DOCUMENT)
 
@@ -111,6 +134,14 @@ describe('the internal-link preview content', (): void => {
       '<div class="paragraph xref-preview__block"><p>Text after an empty anchor.</p></div>',
       '<div class="xref-preview__block">A bare item</div>',
     ])
+  })
+
+  it('numbers each quoted ordered list as the page does, though the lists around it stay behind', (): void => {
+    expect(counterStyles('#cases')).toEqual(['upper-roman', 'lower-greek'])
+  })
+
+  it('leaves a quoted ordered list the stylesheet gives no counter style without one', (): void => {
+    expect(counterStyles('#plain-item')).toEqual([''])
   })
 
   it('has nothing to show for an empty target or a missing one', (): void => {

@@ -192,7 +192,7 @@ const place = (scene: Scene, link: Element, popover: HTMLElement): Placement => 
 const show = (scene: Scene, link: Element): void => {
   cancelShow(scene)
   cancelHide(scene)
-  const content: HTMLElement | null = previewContentOf(scene.root, link)
+  const content: HTMLElement | null = previewContentOf(scene.root, scene.view, link)
   if (content === null) {
     hide(scene)
     return

@@ -1,4 +1,4 @@
-import { classedElement, elementById, setText } from './dom'
+import { classedElement, elementById, setStyle, setText, type View } from './dom'
 
 // Which fragment of the document an internal link previews. A footnote quotes a whole short note written to be
 // read on its own, while an internal link quotes a fragment of a longer document and has to decide which fragment
@@ -58,6 +58,11 @@ const HEADING: RegExp = /^H[1-6]$/u
 
 const UNHOUSED_CELL: RegExp = /^(?:TD|TH|LI)$/u
 
+// The custom property through which the document stylesheet gives each ordered list its counter style.
+const COUNTER_STYLE: string = '--ad-ol-marker'
+
+type StyleView = Pick<View, 'getComputedStyle'>
+
 /**
  * The element an internal link points at, or null when the link is not internal or points at nothing.
  * @param root the document
@@ -76,8 +81,26 @@ export const targetOf = (root: Document, link: Element): Element | null => {
   }
 }
 
-const cleanClone = (root: Document, source: Element): Element => {
+const orderedLists = (element: Element): readonly Element[] =>
+  [element, ...Array.from(element.querySelectorAll('ol'))].filter((list: Element): boolean => list.tagName === 'OL')
+
+// The document stylesheet picks an ordered list's counter style by how many lists enclose it, and a quoted block
+// leaves the lists that enclosed it behind: a list in a table cell under a list item would restart at the letters
+// of the first level. Each copy keeps the counter style its original has on the page. The copy is still whole
+// here, so its lists pair with the originals in document order.
+const keepCounterStyles = (view: StyleView, source: Element, clone: Element): void => {
+  const copies: readonly Element[] = orderedLists(clone)
+  for (const [index, original] of orderedLists(source).entries()) {
+    const copy: Element | undefined = copies[index]
+    if (copy instanceof HTMLElement) {
+      setStyle(copy, COUNTER_STYLE, view.getComputedStyle(original).getPropertyValue(COUNTER_STYLE).trim())
+    }
+  }
+}
+
+const cleanClone = (root: Document, view: StyleView, source: Element): Element => {
   const clone: Element = root.importNode(source, true)
+  keepCounterStyles(view, source, clone)
   // Every id in the document is already spoken for by the original. A copy carrying the same ones would shadow
   // them for getElementById and for the browser's own fragment navigation, so the preview would start answering
   // for the text it is quoting.
@@ -233,7 +256,7 @@ const continuationsOf = (block: Element, room: number = MAX_CONTINUATIONS): read
 // No engine lays out a <tr> outside a table, so a quoted row is rehoused in a table of its own before it is
 // appended. The preview's existing table rules then style it, which is what makes a quoted row and a quoted table
 // look alike.
-const housed = (root: Document, clone: Element, source: Element): Element => {
+const housed = (root: Document, view: StyleView, clone: Element, source: Element): Element => {
   if (clone.tagName !== 'TR') {
     return clone
   }
@@ -242,7 +265,7 @@ const housed = (root: Document, clone: Element, source: Element): Element => {
   // columns, which matches neither the document nor the proportions the reader just looked at.
   const colgroup: Element | null | undefined = source.closest('table')?.querySelector(':scope > colgroup')
   if (colgroup) {
-    table.append(cleanClone(root, colgroup))
+    table.append(cleanClone(root, view, colgroup))
   }
   const body: HTMLElement = root.createElement('tbody')
   body.append(clone)
@@ -250,8 +273,8 @@ const housed = (root: Document, clone: Element, source: Element): Element => {
   return table
 }
 
-const appendBlock = (root: Document, wrapper: Element, source: Element): void => {
-  const clone: Element = housed(root, cleanClone(root, source), source)
+const appendBlock = (root: Document, view: StyleView, wrapper: Element, source: Element): void => {
+  const clone: Element = housed(root, view, cleanClone(root, view, source), source)
   clone.classList.add(BLOCK_CLASS)
   wrapper.append(clone)
 }
@@ -273,10 +296,11 @@ const headingContent = (root: Document, wrapper: Element, heading: Element): Ele
  * The preview of what an internal link points at: the heading and the opening of its section, or the passage an
  * anchor sits in, each with whatever completes it.
  * @param root the document
+ * @param view the window the document is shown in, which styles the lists the preview copies
  * @param link the link to preview
  * @returns the preview's content, or null when the link has nothing to show
  */
-export const previewContentOf = (root: Document, link: Element): HTMLElement | null => {
+export const previewContentOf = (root: Document, view: StyleView, link: Element): HTMLElement | null => {
   const target: Element | null = targetOf(root, link)
   if (target === null) {
     return null
@@ -286,9 +310,9 @@ export const previewContentOf = (root: Document, link: Element): HTMLElement | n
     ? headingContent(root, wrapper, target)
     : inlineContentOf(target)
   if (block !== null) {
-    appendBlock(root, wrapper, block)
+    appendBlock(root, view, wrapper, block)
     for (const continuation of continuationsOf(block)) {
-      appendBlock(root, wrapper, continuation)
+      appendBlock(root, view, wrapper, continuation)
     }
   }
   return wrapper.textContent.trim() === '' ? null : wrapper
