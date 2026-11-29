@@ -264,8 +264,6 @@ cat >> "${shellFile}" << EOF
 
 # UNIX ALIASES:
 alias a='adocent'
-alias aem_init_archetype_65='~/scripts/aem_init_archetype.sh 65'
-alias aem_init_archetype_cloud='~/scripts/aem_init_archetype.sh cloud'
 alias cc='mkdir -p ~/claude && cd ~/claude && claude' # Claude-based chat in CLI; shadows the C compiler in interactive shells (use 'command cc' if needed)
 alias cx='mkdir -p ~/codex && cd ~/codex && codex' # Codex-based chat in CLI
 alias docker_clean='~/scripts/docker_clean.sh'
@@ -652,11 +650,6 @@ fi
 IFS= read -r -d '' sdkmanScript << 'EOF'
   export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/.sdkman/bin/sdkman-init.sh"
-  echo "Installing Java 8..."
-  # Java 8 Temurin release might be unavailable for macOS, so Zulu is installed:
-  yes | sdk install java 8.0.492-zulu
-  echo "Installing Java 11..."
-  yes | sdk install java 11.0.31-tem
   echo "Installing Java 17..."
   yes | sdk install java 17.0.19-tem
   echo "Installing Java 21..."
@@ -2680,7 +2673,6 @@ informAboutProcedureStart
 
 echo "Cloning own repos..."
 cd "${HOME}/0_prog" || { echo "Failed to navigate to ${HOME}/0_prog. Exiting."; exit 1; }
-gh repo clone dock_aem
 gh repo clone linux_mantra
 
 echo "Cloning and resolving Apache Jackrabbit Oak repository..."
@@ -2729,16 +2721,6 @@ fi
 cd "${slingRocketDir}/src/2_rocket-instance/maven-project" || { echo "Failed to navigate to ${slingRocketDir}/src/2_rocket-instance/maven-project. Exiting."; exit 1; }
 mvn clean install
 
-echo "Cloning Payload CMS repository..."
-payloadDir="${HOME}/0_prog/payload"
-mkdir -v -p "${payloadDir}"
-if [[ ! -d "${payloadDir}/.git" ]]; then
-    echo "Cloning a Payload CMS repository..."
-    git clone https://github.com/payloadcms/payload.git "${payloadDir}"
-else
-    echo "Payload CMS repository already exists. Skipping cloning."
-fi
-
 echo "Cloning proidc repository..."
 proidcDir="${HOME}/0_prog/proidc"
 mkdir -v -p "${proidcDir}"
@@ -2757,26 +2739,6 @@ if [[ ! -d "${slexamplusDir}/.git" ]]; then
     git clone https://github.com/ciechanowiec/slexamplus.git "${slexamplusDir}"
 else
     echo "slexamplus repository already exists. Skipping cloning."
-fi
-
-echo "Cloning Next.js repository..."
-nextjsDir="${HOME}/0_prog/next.js"
-mkdir -v -p "${nextjsDir}"
-if [[ ! -d "${nextjsDir}/.git" ]]; then
-    echo "Cloning a Next.js repository..."
-    git clone https://github.com/vercel/next.js.git "${nextjsDir}"
-else
-    echo "Next.js repository already exists. Skipping cloning."
-fi
-
-echo "Cloning Node.js repository..."
-nodejsDir="${HOME}/0_prog/node"
-mkdir -v -p "${nodejsDir}"
-if [[ ! -d "${nodejsDir}/.git" ]]; then
-    echo "Cloning a Node.js repository..."
-    git clone https://github.com/nodejs/node.git "${nodejsDir}"
-else
-    echo "Node.js repository already exists. Skipping cloning."
 fi
 
 echo "Cloning Apache Sling repositories..."
