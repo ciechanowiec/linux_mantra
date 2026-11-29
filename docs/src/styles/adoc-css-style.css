@@ -337,6 +337,24 @@ h6 > a.anchor {
     color: var(--ad-accent);
 }
 
+/* --- Ordered list items ---------------------------------------------------
+   The items of the ordered lists laid out under Lists. They are declared ahead
+   of the contents rules, which name list items with ids and so out-rank them.
+   -------------------------------------------------------------------------- */
+
+.olist > ol:is(:not([reversed]), [start]) > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    min-width: 0;
+    counter-increment: list-item;
+}
+
+.olist > ol[reversed][start] > li {
+    counter-increment: list-item -1;
+}
+
 /* --- Table of contents --------------------------------------------------- */
 
 /* Both declarations below must resolve to the identical length. They sit on
@@ -517,25 +535,66 @@ body.toc2 {
     color: var(--ad-marker-ink);
 }
 
-.olist > ol > li::marker {
+.olist > ol > li::marker,
+.olist > ol > li::before {
     color: var(--ad-marker-ink);
     font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* Each level names its counter style once, and both the native marker and the
+   drawn marker below read it from there. */
 .olist > ol {
-    list-style-type: upper-alpha;
+    --ad-ol-marker: upper-alpha;
+    list-style-type: var(--ad-ol-marker);
 }
 
 .olist .olist > ol {
-    list-style-type: upper-roman;
+    --ad-ol-marker: upper-roman;
 }
 
 .olist .olist .olist > ol {
-    list-style-type: lower-greek;
+    --ad-ol-marker: lower-greek;
 }
 
 .olist .olist .olist .olist > ol {
-    list-style-type: lower-roman;
+    --ad-ol-marker: lower-roman;
+}
+
+/* A native marker hangs outside its item, in a margin of fixed width, and a
+   wide one such as `VIII.` outgrows that margin: in a table cell, whose padding
+   is thin, it runs into the cell border. Each list instead draws its markers in
+   a column of its own, which a subgrid shares between the items, so the column
+   is as wide as the widest marker and every item's text starts at one edge.
+
+   An item laid out as a grid is no longer a list item, so the browser stops
+   advancing the `list-item` counter by itself, and the rule advances it. The
+   `start` and `value` attributes still set the counter. A reversed list without
+   `start` keeps its native markers: the browser counts down from the number of
+   its list items, and a grid item is not one, so the count would begin at 0. */
+.olist > ol:is(:not([reversed]), [start]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5em;
+    margin-left: 0;
+}
+
+/* The rules for the items themselves sit ahead of the contents section, whose
+   rules name list items with ids and so out-rank them. The margin reset for the
+   foot of an item sits at the end of the sheet, after the less specific rules
+   that give an item's last block its margin. */
+
+.olist > ol:is(:not([reversed]), [start]) > li::before {
+    content: counter(list-item, var(--ad-ol-marker)) ".";
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+}
+
+/* A wide block in an item, such as a listing, must not widen the text column
+   past the list, so the item's blocks may shrink below their content. */
+.olist > ol:is(:not([reversed]), [start]) > li > * {
+    grid-column: 2;
+    min-width: 0;
 }
 
 /* Counter sequences follow https://www.w3.org/TR/predefined-counter-styles/. */
@@ -598,15 +657,15 @@ body.toc2 {
 }
 
 .olist .olist .olist .olist .olist > ol {
-    list-style-type: korean-consonant;
+    --ad-ol-marker: korean-consonant;
 }
 
 .olist .olist .olist .olist .olist .olist > ol {
-    list-style-type: hebrew;
+    --ad-ol-marker: hebrew;
 }
 
 .olist .olist .olist .olist .olist .olist .olist > ol {
-    list-style-type: cjk-decimal;
+    --ad-ol-marker: cjk-decimal;
 }
 
 /* Declared after the less specific rules for the same elements; it shares its
@@ -2063,6 +2122,44 @@ a.bare {
 
 #content .exampleblock > .content > * + * {
     margin-top: 0.85em;
+}
+
+/* --- Ordered list items: final margin reset --------------------------------
+   Restated at the end of the sheet on purpose: it follows the less specific
+   rules that give an item's last block, and the blocks inside it, a bottom
+   margin.
+   -------------------------------------------------------------------------- */
+
+/* A grid item keeps the margins of its own content inside it, where a list item
+   in normal flow lets the margin of its last block collapse with those of the
+   blocks nested at that block's foot. Left alone, those margins would add up,
+   and a list ending inside another list would open one gap per level. The last
+   block of an item keeps its own margin, which spaces the items, and the
+   margins along its foot are dropped. The last item drops its margin as well,
+   so the list's own margin alone spaces what follows. Four levels reach the
+   foot of a paragraph in a bullet or description list. A nested ordered list
+   is a grid of its own, which the same rules reach. */
+#content .olist > ol:is(:not([reversed]), [start]) > li:last-child > :last-child,
+#content .olist > ol:is(:not([reversed]), [start]) > li > :last-child > :last-child,
+#content .olist > ol:is(:not([reversed]), [start]) > li > :is(.ulist, .dlist, .openblock) > :last-child > :last-child,
+#content
+    .olist
+    > ol:is(:not([reversed]), [start])
+    > li
+    > :is(.ulist, .dlist, .openblock)
+    > :last-child
+    > :last-child
+    > :last-child,
+#content
+    .olist
+    > ol:is(:not([reversed]), [start])
+    > li
+    > :is(.ulist, .dlist, .openblock)
+    > :last-child
+    > :last-child
+    > :last-child
+    > :last-child {
+    margin-bottom: 0;
 }
 
 /* ==========================================================================
