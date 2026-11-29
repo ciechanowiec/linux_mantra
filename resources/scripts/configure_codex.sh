@@ -202,14 +202,18 @@ remove_codex_plugin() {
     fi
 }
 
-echo "Installing Codex CLI (OpenAI's terminal-based AI coding agent)..."
-if command -v codex >/dev/null 2>&1; then
-    echo "Codex CLI already installed:"
-    codex --version
-elif [[ "${osType}" = "mac" ]]; then
-    brew install --cask codex
+echo "Installing or updating Codex CLI (OpenAI's terminal-based AI coding agent)..."
+# An installed Codex is updated too: Codex changes its configuration and plugin
+# marketplaces quickly, so an old version can ignore or reject what this script
+# writes. npm installs the latest release whether or not one is installed.
+if [[ "${osType}" = "mac" ]]; then
+    if brew list --cask codex >/dev/null 2>&1; then
+        brew upgrade --cask codex
+    else
+        brew install --cask codex
+    fi
 elif [[ "${osType}" = "linux" ]]; then
-    sudo npm install -g @openai/codex
+    sudo npm install -g @openai/codex@latest
 else
     echo "Unsupported OS type for Codex setup: ${osType}"
     exit 1

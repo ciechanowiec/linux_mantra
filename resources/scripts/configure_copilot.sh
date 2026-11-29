@@ -68,7 +68,7 @@ merge_json_file() {
         && mv "${targetFile}.tmp" "${targetFile}"
 }
 
-echo "Installing GitHub Copilot CLI (GitHub's terminal-based AI coding agent)..."
+echo "Installing or updating GitHub Copilot CLI (GitHub's terminal-based AI coding agent)..."
 # Installation docs: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli
 # NOTES:
 #   `copilot` (GitHub Copilot CLI) is a different program from `gh` (GitHub CLI,
@@ -77,13 +77,17 @@ echo "Installing GitHub Copilot CLI (GitHub's terminal-based AI coding agent)...
 #   On macOS the Homebrew cask is the officially recommended route and also
 #   installs shell completions. On Linux the npm package is used (it needs the
 #   Node.js installed earlier in this procedure - Node 22+ is required).
-if command -v copilot > /dev/null 2>&1; then
-    echo "GitHub Copilot CLI already installed:"
-    copilot --version
-elif [[ "${osType}" = "mac" ]]; then
-    brew install --cask copilot-cli
+#   An installed Copilot CLI is updated too, so a re-run brings it to the
+#   latest release; npm installs the latest release whether or not one is
+#   installed.
+if [[ "${osType}" = "mac" ]]; then
+    if brew list --cask copilot-cli > /dev/null 2>&1; then
+        brew upgrade --cask copilot-cli
+    else
+        brew install --cask copilot-cli
+    fi
 elif [[ "${osType}" = "linux" ]]; then
-    sudo npm install -g @github/copilot
+    sudo npm install -g @github/copilot@latest
 else
     echo "Unsupported OS type for GitHub Copilot CLI setup: ${osType}"
     exit 1
