@@ -54,6 +54,18 @@ set_root_toml_value() {
     ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
 }
 
+# Codex rewrites config.toml in its own layout and indents nested table headers
+# (`  [mcp_servers.drawio]`), so the setters compare a header line without its
+# surrounding whitespace. Matching the raw line would miss such a table, append
+# a second one with the same name, and leave a file that TOML rejects.
+tomlHeaderFunction='
+    function header(line) {
+        sub(/^[[:space:]]+/, "", line)
+        sub(/[[:space:]]+$/, "", line)
+        return line
+    }
+'
+
 set_toml_table_value() {
     targetFile="$1"
     tableName="$2"
@@ -63,7 +75,7 @@ set_toml_table_value() {
 
     mkdir -p "$(dirname "${targetFile}")"
     touch "${targetFile}"
-    awk -v table="${tableName}" -v name="${settingName}" -v value="${settingValue}" '
+    awk -v table="${tableName}" -v name="${settingName}" -v value="${settingValue}" "${tomlHeaderFunction}"'
         function printSetting() {
             print name " = " value
         }
@@ -73,7 +85,7 @@ set_toml_table_value() {
                 pendingBlankLines--
             }
         }
-        $0 == "[" table "]" {
+        header($0) == "[" table "]" {
             foundTable = 1
             inTargetTable = 1
             pendingBlankLines = 0
@@ -131,8 +143,8 @@ remove_toml_table_value() {
     tmpFile="${targetFile}.tmp"
 
     [[ -f "${targetFile}" ]] || return
-    awk -v table="${tableName}" -v name="${settingName}" '
-        /^[[:space:]]*\[/ { inTargetTable = ($0 == "[" table "]") }
+    awk -v table="${tableName}" -v name="${settingName}" "${tomlHeaderFunction}"'
+        /^[[:space:]]*\[/ { inTargetTable = (header($0) == "[" table "]") }
         inTargetTable {
             candidate = $0
             sub(/=.*/, "", candidate)
@@ -142,6 +154,19 @@ remove_toml_table_value() {
             }
         }
         { print }
+    ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
+}
+
+# Drops every `[[name]]` table of an array of tables, together with its keys.
+remove_toml_array_of_tables() {
+    targetFile="$1"
+    arrayName="$2"
+    tmpFile="${targetFile}.tmp"
+
+    [[ -f "${targetFile}" ]] || return
+    awk -v name="${arrayName}" "${tomlHeaderFunction}"'
+        /^[[:space:]]*\[/ { inArrayTable = (header($0) == "[[" name "]]") }
+        !inArrayTable { print }
     ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
 }
 
@@ -264,6 +289,13 @@ set_toml_table_value "${codexConfigFile}" "features" "shell_snapshot" "true"
 set_toml_table_value "${codexConfigFile}" "features" "memories" "false"
 set_toml_table_value "${codexConfigFile}" "memories" "generate_memories" "false"
 set_toml_table_value "${codexConfigFile}" "memories" "use_memories" "false"
+
+# Codex saves both lists below as arrays of tables, one
+# `[[tool_suggest.discoverables]]` block per entry. TOML rejects such an array
+# next to the inline `discoverables = [...]` written here, so the blocks are
+# dropped first; the inline value carries every entry the mantra owns.
+remove_toml_array_of_tables "${codexConfigFile}" "tool_suggest.discoverables"
+remove_toml_array_of_tables "${codexConfigFile}" "tool_suggest.disabled_tools"
 
 # Offer both close Claude equivalents and useful Codex-specific capabilities.
 set_toml_table_value "${codexConfigFile}" "tool_suggest" "discoverables" '[{ type = "plugin", id = "browser@openai-bundled" }, { type = "plugin", id = "chrome@openai-bundled" }, { type = "plugin", id = "computer-use@openai-bundled" }, { type = "plugin", id = "github@openai-curated-remote" }, { type = "plugin", id = "codex-security@openai-curated-remote" }, { type = "plugin", id = "build-web-apps@openai-curated-remote" }, { type = "plugin", id = "openai-developers@openai-curated-remote" }, { type = "plugin", id = "superpowers@openai-curated-remote" }, { type = "plugin", id = "cloudflare@openai-curated-remote" }]'
