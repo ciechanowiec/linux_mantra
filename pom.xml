@@ -15,7 +15,7 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>linux_mantra</name>
+    <name>Linux Mantra</name>
     <description>Interactive setup scripts that provision a Linux and a macOS workstation</description>
     <url>https://github.com/ciechanowiec/linux_mantra</url>
     <inceptionYear>2022</inceptionYear>
