@@ -474,7 +474,7 @@ echo "Installing nvm (Node Version Manager)..."
 #   so we own the shell-file edit ourselves, grep-guarded, keeping re-runs
 #   idempotent (same approach as deno/Claude Code above). The installer is pinned
 #   to a release tag rather than `master` so re-runs stay reproducible.
-installerScript=$(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh)
+installerScript=$(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh)
 PROFILE=/dev/null bash <<< "${installerScript}"
 if ! grep -qF 'NVM_DIR' "${shellFile}"; then
     cat >> "${shellFile}" << 'EOF'
@@ -1420,15 +1420,16 @@ IFS= read -r -d '' sdkmanScript << 'EOF'
   export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/.sdkman/bin/sdkman-init.sh"
   echo "Installing Java 17..."
-  yes | sdk install java 17.0.19-tem
+  # The newest Temurin 17 build differs per platform (Linux: 17.0.21.1+2, macOS: 17.0.21.0+9):
+  yes | sdk install java 17.0.21.1+2-tem
   echo "Installing Java 21..."
-  yes | sdk install java 21.0.11-tem
+  yes | sdk install java 21.0.13.1+2-tem
   echo "Installing Java 25 GraalVM..."
-  yes | sdk install java 25.0.2-graalce
+  yes | sdk install java 25.6.5.1-graalce
   echo "Installing Java 25..."
-  yes | sdk install java 25.0.3-tem
+  yes | sdk install java 25.0.5.1+2-tem
   echo "Setting Java 25 as the default one..."
-  sdk default java 25.0.3-tem
+  sdk default java 25.0.5.1+2-tem
 EOF
 "${sdkmanBash}" -c "${sdkmanScript}"
 
@@ -1464,7 +1465,7 @@ echo "Installing Maven..."
 IFS= read -r -d '' sdkmanScript << 'EOF'
   export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/.sdkman/bin/sdkman-init.sh"
-  yes | sdk install maven 3.9.16
+  yes | sdk install maven 3.10.2
 EOF
 "${sdkmanBash}" -c "${sdkmanScript}"
 
@@ -2821,7 +2822,7 @@ echo "3. Installing 'Panel Date Format' extension..."
 # 1. Extension page: https://extensions.gnome.org/extension/1462/panel-date-format/
 # 2. Configuration for this extension is made in a separate `dconf` procedure
 panelDateFormatArchive="panelDateFormatArchive.zip"
-wget -O "${panelDateFormatArchive}" https://extensions.gnome.org/extension-data/panel-date-formatkeiii.github.com.v24.shell-extension.zip || exit 1
+wget -O "${panelDateFormatArchive}" https://extensions.gnome.org/extension-data/panel-date-formatkeiii.github.com.v25.shell-extension.zip || exit 1
 panelDateFormatDirUnzipped="panelDateFormatDirUnzipped"
 unzip "${panelDateFormatArchive}" -d "${panelDateFormatDirUnzipped}" || exit 1
 # Extract the UUID. It is stored in `metadata.json` file in the line like this:
@@ -2835,7 +2836,7 @@ echo "4. Installing 'Just Perfection' extension..."
 # 1. Extension page: https://extensions.gnome.org/extension/3843/just-perfection/
 # 2. Configuration for this extension is made in a separate `dconf` procedure
 justPerfectionArchive="justPerfectionArchive.zip"
-wget -O "${justPerfectionArchive}" https://extensions.gnome.org/extension-data/just-perfection-desktopjust-perfection.v36.shell-extension.zip || exit 1
+wget -O "${justPerfectionArchive}" https://extensions.gnome.org/extension-data/just-perfection-desktopjust-perfection.v37.shell-extension.zip || exit 1
 justPerfectionDirUnzipped="justPerfectionDirUnzipped"
 unzip "${justPerfectionArchive}" -d "${justPerfectionDirUnzipped}" || exit 1
 # Extract the UUID. It is stored in `metadata.json` file in the line like this:
@@ -2849,7 +2850,7 @@ echo "5. Installing 'ddterm' extension..."
 # 1. Extension page: https://extensions.gnome.org/extension/3780/ddterm/
 # 2. Configuration for this extension is made in a separate `dconf` procedure
 ddtermArchive="ddtermArchive.zip"
-wget -O "${ddtermArchive}" https://extensions.gnome.org/extension-data/ddtermamezin.github.com.v66.shell-extension.zip || exit 1
+wget -O "${ddtermArchive}" https://extensions.gnome.org/extension-data/ddtermamezin.github.com.v74.shell-extension.zip || exit 1
 ddtermDirUnzipped="ddtermDirUnzipped"
 unzip "${ddtermArchive}" -d "${ddtermDirUnzipped}" || exit 1
 # Extract the UUID. It is stored in `metadata.json` file in the line like this:
@@ -2896,7 +2897,7 @@ procedureId="insync"
 
 informAboutProcedureStart
 
-insyncVersion="3.9.10.60041"
+insyncVersion="3.9.11.60043"
 installFile="insync_${insyncVersion}-resolute_amd64.deb"
 
 echo "Downloading insync..."

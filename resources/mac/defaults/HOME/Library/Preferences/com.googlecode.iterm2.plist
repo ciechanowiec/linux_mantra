@@ -2591,6 +2591,7 @@ Make Text Bigger</string>
         <string>3.5.10</string>
         <string>3.6.11</string>
         <string>3.7.2</string>
+        <string>3.7.9</string>
     </array>
     <key>NoSyncBFPRecents</key>
     <array>
@@ -3768,6 +3769,6 @@ Make Text Bigger</string>
     <key>findMode_iTerm</key>
     <integer>0</integer>
     <key>iTerm Version</key>
-    <string>3.7.2</string>
+    <string>3.7.9</string>
 </dict>
 </plist>

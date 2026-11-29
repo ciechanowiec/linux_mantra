@@ -651,15 +651,16 @@ IFS= read -r -d '' sdkmanScript << 'EOF'
   export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/.sdkman/bin/sdkman-init.sh"
   echo "Installing Java 17..."
-  yes | sdk install java 17.0.19-tem
+  # The newest Temurin 17 build differs per platform (Linux: 17.0.21.1+2, macOS: 17.0.21.0+9):
+  yes | sdk install java 17.0.21.0+9-tem
   echo "Installing Java 21..."
-  yes | sdk install java 21.0.11-tem
+  yes | sdk install java 21.0.13.1+2-tem
   echo "Installing Java 25 GraalVM..."
-  yes | sdk install java 25.0.2-graalce
+  yes | sdk install java 25.6.5.1-graalce
   echo "Installing Java 25..."
-  yes | sdk install java 25.0.3-tem
+  yes | sdk install java 25.0.5.1+2-tem
   echo "Setting Java 25 as the default one..."
-  sdk default java 25.0.3-tem
+  sdk default java 25.0.5.1+2-tem
 EOF
 "${sdkmanBash}" -c "${sdkmanScript}"
 
@@ -695,7 +696,7 @@ echo "Installing Maven..."
 IFS= read -r -d '' sdkmanScript << 'EOF'
   export SDKMAN_DIR="$HOME/.sdkman"
   source "$HOME/.sdkman/bin/sdkman-init.sh"
-  yes | sdk install maven 3.9.16
+  yes | sdk install maven 3.10.2
 EOF
 "${sdkmanBash}" -c "${sdkmanScript}"
 
@@ -958,7 +959,7 @@ echo "Installing nvm (Node Version Manager)..."
 #   so we own the shell-file edit ourselves, grep-guarded, keeping re-runs
 #   idempotent. The installer is pinned to a release tag rather than `master` so
 #   re-runs stay reproducible.
-installerScript=$(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh)
+installerScript=$(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh)
 PROFILE=/dev/null bash <<< "${installerScript}"
 if ! grep -qF 'NVM_DIR' "${shellFile}"; then
     cat >> "${shellFile}" << 'EOF'
@@ -1267,7 +1268,7 @@ informAboutProcedureStart
 
 # Regularly review the current version (it is hardcoded now).
 # In case of version change, update the plist configuration:
-iTermInstallationArchive="iTerm2-3_7_2.zip"
+iTermInstallationArchive="iTerm2-3_7_9.zip"
 
 echo "1. Downloading the iTerm2 archive..."
 # iterm2.com sits behind Cloudflare, which throttles wget's default 'Wget/...' User-Agent
