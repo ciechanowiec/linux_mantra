@@ -1023,6 +1023,8 @@ fi
 # Local commands such as `rm -rf`, `sudo` or `find -exec` are deliberately not
 # denied, matching Codex's danger-full-access setup in configure_codex.sh. The
 # subtracted list drops deny entries written by older mantra versions.
+# skipDangerousModePermissionPrompt records that the bypass-mode warning was
+# already accepted, so Claude Code does not ask again on the first start.
 # The status line keeps the working directory and Git branch visible below
 # the prompt; the path in the startup banner scrolls away. The command runs
 # resources/scripts/claude_statusline.sh, which the mantra copies to ~/scripts
@@ -1034,6 +1036,7 @@ jq '. * {
   "autoMemoryEnabled": false,
   "attribution": { "commit": "", "pr": "" },
   "permissions": { "defaultMode": "bypassPermissions" },
+  "skipDangerousModePermissionPrompt": true,
   "extraKnownMarketplaces": {
     "anthropic-agent-skills": { "source": { "source": "github", "repo": "anthropics/skills" } }
   },
