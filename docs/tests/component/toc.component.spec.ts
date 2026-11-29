@@ -1,5 +1,5 @@
 import tocbot from 'tocbot'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableToc, type Tocbot } from '@/toc'
 import { element, render } from './support'
 
@@ -18,6 +18,18 @@ const handOver = (): void => {
 }
 
 describe('the contents panel handover', (): void => {
+  // Every init and refresh makes tocbot start a debounced update on a timer it keeps to itself, so destroying tocbot
+  // does not stop it. Fake timers keep that timer inside the test: left real, it could fire after the test environment
+  // is gone and fail the run with a ReferenceError for the missing document.
+  beforeEach((): void => {
+    vi.useFakeTimers()
+  })
+
+  afterEach((): void => {
+    vi.clearAllTimers()
+    vi.useRealTimers()
+  })
+
   it('replaces the rendered contents list with the element tocbot fills', (): void => {
     render(DOCUMENT)
     enableToc(document, globalThis, library)
