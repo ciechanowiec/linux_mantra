@@ -1448,9 +1448,6 @@ sed -i.backup 's/notify = true, -- get a notification when new updates/notify = 
 trash-put "${lazyVimBasicConfigFile}.backup"
 
 echo "10. Disabling autoformat on save..."
-lazyVimInitFile="${HOME}/.local/share/nvim/lazy/LazyVim/lua/lazyvim/plugins/lsp/init.lua"
-sed -i.backup 's/autoformat = true,/autoformat = false,/g' "${lazyVimInitFile}"
-trash-put "${lazyVimInitFile}.backup"
 cat >> "${HOME}/.config/nvim/lua/config/autocmds.lua" << EOF
 
 -- Disable autoformat for all file types
