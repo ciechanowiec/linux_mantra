@@ -1250,7 +1250,7 @@ procedureId="azure cli"
 #   https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-macos
 
 echo "1. Installing Azure CLI..."
-brew update && brew install azure-cli
+brew update && brew install --cask azure-cli
 
 echo "2. Enabling Azure CLI autocompletion..."
 if [[ "${isLinux}" == true ]] && [[ "${isMacOS}" == false ]];
@@ -2470,7 +2470,7 @@ if [[ "${isLinux}" == true ]] && [[ "${isMacOS}" == false ]];
     sudo snap install intellij-idea --classic
   elif [[ "${isMacOS}" == true ]] && [[ "${isLinux}" == false ]];
     then
-      brew install intellij-idea
+      brew install --cask intellij-idea
   else
     echo "Unexpected error occurred. Update failed"
     exit 1

@@ -521,7 +521,7 @@ procedureId="azure cli"
 #   https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-macos
 
 echo "1. Installing Azure CLI..."
-brew update && brew install azure-cli
+brew update && brew install --cask azure-cli
 
 echo "2. Enabling Azure CLI autocompletion..."
 if [[ "${isLinux}" == true ]] && [[ "${isMacOS}" == false ]];
@@ -792,9 +792,6 @@ EOF
 
 echo "Installing fzf (file finder)..."
 brew install fzf
-
-echo "Installing xclip (CLI-based clipboard selections)..."
-brew install xclip
 
 echo "Installing icdiff (tool for comparing files/directories)..."
 brew install icdiff
@@ -1235,7 +1232,10 @@ procedureId="git"
 
 informAboutProcedureStart
 
-echo "1. Setting up a global git committer..."
+echo "1. Setting 'main' as the default branch name..."
+git config --global init.defaultBranch main
+
+echo "2. Setting up a global git committer..."
 echo "Enter global git committer name (first name and surname, eg. John Doe):"
 read -r committerName
 echo "Enter global git committer email:"
@@ -1243,7 +1243,7 @@ read -r committerEmail
 git config --global user.name "${committerName}"
 git config --global user.email "${committerEmail}"
 
-echo "2. Disabling pagination for branch listing..."
+echo "3. Disabling pagination for branch listing..."
 # Docs: https://stackoverflow.com/a/48370253
 git config --global pager.branch false
 
@@ -2178,17 +2178,11 @@ procedureId="fernflower (decompiler)"
 #   https://github.com/fesh0r/fernflower
 # NOTES:
 #   1. CFR (https://github.com/leibnitz27/cfr) decompiler was also tested, but it
-#      extracted only Java files, discarding META-INF, resources etc.
+#      extracted only Java files, discarding META-INF, resources, etc.
 #   2. The installation is performed via mounting a `fernflower.jar` file stored in
 #      the Linux Mantra repository. That file is a custom build from the source code
 #      (https://github.com/fesh0r/fernflower) based on the
-#      2080f165fa49bcc744a7b6185a8ec64c4cf52c4c commit from 2022-09-23 (14:05, +0200).
-#      However, due to specific issues, before the build one change in the source code
-#      was made. Within that change three following lines from the `StructContext.java`
-#      file were commented out:
-#      142   if (!testPath.normalize().startsWith(file.toPath().normalize())) { // check for zip slip exploit
-#      143     throw new RuntimeException("Zip entry '" + entry.getName() + "' tries to escape target directory");
-#      144   }
+#      e52e88a7488d02fae7dd94291e62877954efcd10 commit from 2023-10-03 (14:39, +0200).
 
 informAboutProcedureStart
 
@@ -2313,6 +2307,9 @@ fi
 echo "4. Copying the composed main configuration file to its destination"
 cp -f "${mainConfigurationFile}" "${HOME}/.config/xplr"
 
+echo "5. Cleaning the main configuration file..."
+echo "" > "${mainConfigurationFile}"
+
 informAboutProcedureEnd
 
 promptOnContinuation
@@ -2328,8 +2325,10 @@ procedureId="home default directories cleaning"
 # DOCUMENTATION:
 #   n/a
 # NOTES:
-#   $HOME contains a number of default directories. Some of them are
-#   useless and can be removed (Documents, Movies, Music, Public).
+#   $HOME contains a number of default directories. Documents and Public are
+#   unused and are removed; Movies and Music are kept.
+#   The default directories carry a "group:everyone deny delete" ACL, so moving
+#   them to the trash fails; `sudo rm -rf` removes them despite the ACL.
 
 informAboutProcedureStart
 
@@ -2427,7 +2426,7 @@ if [[ "${isLinux}" == true ]] && [[ "${isMacOS}" == false ]];
     sudo snap install intellij-idea --classic
   elif [[ "${isMacOS}" == true ]] && [[ "${isLinux}" == false ]];
     then
-      brew install intellij-idea
+      brew install --cask intellij-idea
   else
     echo "Unexpected error occurred. Update failed"
     exit 1
@@ -2456,8 +2455,6 @@ echo "   5.2. Accept user agreement if requested."
 echo "   5.3. Choose 'Don't Send' for data sharing request."
 echo "   5.4. Activate IntelliJ IDEA if asked."
 echo "   5.5. Choose to trust projects in a temporary directory if asked."
-echo "   5.6. If the 'Enable Embedded Browser' dialog appears, click 'Install Profile...'"
-echo "        (installs the JCEF AppArmor profile; required since Ubuntu restricts unprivileged user namespaces)."
 echo "Press Enter to continue..."
 read -r
 
