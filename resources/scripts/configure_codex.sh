@@ -124,6 +124,34 @@ set_toml_table_value() {
     ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
 }
 
+# Earlier versions of this script wrote the whole configuration as one block
+# between "# BEGIN/END MANTRA CODEX CONFIG" markers, with dotted root keys such
+# as `features.apps = true`. The setters below write `[features]` and
+# `[tool_suggest]` tables instead, and TOML rejects a table next to dotted keys
+# that define the same table. Every root key of the old block is set again
+# below, so the migration drops the block's root section and both markers, and
+# keeps its tables (`[mcp_servers.*]`, and `[projects.*]` added by Codex).
+migrate_legacy_codex_config() {
+    targetFile="$1"
+    beginMarker="# BEGIN MANTRA CODEX CONFIG"
+    endMarker="# END MANTRA CODEX CONFIG"
+    tmpFile="${targetFile}.tmp"
+    backupFile="${targetFile}.before-migration"
+
+    if [[ ! -f "${targetFile}" ]] || ! grep -qxF "${beginMarker}" "${targetFile}"; then
+        return
+    fi
+
+    echo "Migrating the legacy Codex configuration block (backup: ${backupFile})..."
+    cp "${targetFile}" "${backupFile}" || exit 1
+    awk -v begin="${beginMarker}" -v end="${endMarker}" '
+        $0 == begin { inLegacyRoot = 1; next }
+        $0 == end { inLegacyRoot = 0; next }
+        inLegacyRoot && /^[[:space:]]*\[[^[:space:]]/ && !/=/ { inLegacyRoot = 0 }
+        !inLegacyRoot { print }
+    ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
+}
+
 install_codex_plugin() {
     pluginSelector="$1"
 
@@ -170,6 +198,7 @@ echo "Configuring Codex defaults..."
 codexHome="${HOME}/.codex"
 codexConfigFile="${codexHome}/config.toml"
 mkdir -p "${codexHome}/rules"
+migrate_legacy_codex_config "${codexConfigFile}"
 
 # Primary model and reasoning defaults. This mirrors the Claude Code "opus"
 # preference with Codex's strongest default model.
