@@ -2286,7 +2286,7 @@ cat >> "${mimeConfigFile}" << EOF
 [Default Applications]
 video/x-matroska=mpv.desktop
 video/mp4=mpv.desktop
-application/pdf=evinceindependent.desktop
+application/pdf=papersindependent.desktop
 application/json=nvim.desktop
 application/x-shellscript=nvim.desktop
 application/xml=nvim.desktop
@@ -2328,29 +2328,28 @@ StartupNotify=false
 MimeType=text/english;text/plain;text/x-makefile;text/x-c++hdr;text/x-c++src;text/x-chdr;text/x-csrc;text/x-java;text/x-moc;text/x-pascal;text/x-tcl;text/x-tex;application/x-shellscript;text/x-c;text/x-c++;
 EOF
 
-echo "3. Overwriting default evince launcher..."
-# Modifies the default launcher from /usr/share/applications/org.gnome.Evince.desktop
-# to run separately from the terminal (don't close evince when terminal where it
-# was initiated is closed)
+echo "3. Overwriting default Papers launcher..."
+# Modifies the default launcher from /usr/share/applications/org.gnome.Papers.desktop
+# to run separately from the terminal (don't close Papers when terminal where it
+# was initiated is closed). On the target release Papers replaces Evince as the
+# default document viewer (ubuntu-desktop-minimal depends on it).
 mkdir -p "${HOME}/.local/share/applications"
-evinceLauncher="${HOME}/.local/share/applications/evinceindependent.desktop"
-touch "${evinceLauncher}"
-cat > "${evinceLauncher}" << EOF
+papersLauncher="${HOME}/.local/share/applications/papersindependent.desktop"
+touch "${papersLauncher}"
+cat > "${papersLauncher}" << EOF
 [Desktop Entry]
 Name=Document Viewer
 Comment=View multi-page documents
-# Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-Keywords=pdf;ps;postscript;dvi;xps;djvu;tiff;document;presentation;viewer;evince;
-TryExec=evince
-Exec=nohup evince %U
+Keywords=pdf;djvu;tiff;document;presentation;viewer;papers;
+TryExec=papers
+Exec=nohup papers %U
 StartupNotify=true
 Terminal=false
 Type=Application
-# Translators: Do NOT translate or transliterate this text (this is an icon file name)!
-Icon=org.gnome.Evince
+Icon=org.gnome.Papers
 Categories=GNOME;GTK;Office;Viewer;Graphics;2DGraphics;VectorGraphics;
-MimeType=application/pdf;application/x-bzpdf;application/x-gzpdf;application/x-xzpdf;application/x-ext-pdf;application/postscript;application/x-bzpostscript;application/x-gzpostscript;image/x-eps;image/x-bzeps;image/x-gzeps;application/x-ext-ps;application/x-ext-eps;application/illustrator;application/x-dvi;application/x-bzdvi;application/x-gzdvi;application/x-ext-dvi;image/vnd.djvu+multipage;application/x-ext-djv;application/x-ext-djvu;image/tiff;application/x-cbr;application/x-cbz;application/x-cb7;application/x-cbt;application/x-ext-cbr;application/x-ext-cbz;application/x-ext-cb7;application/x-ext-cbt;application/vnd.comicbook+zip;application/vnd.comicbook-rar;application/oxps;application/vnd.ms-xpsdocument;
-X-Ubuntu-Gettext-Domain=evince
+MimeType=application/vnd.comicbook-rar;application/vnd.comicbook+zip;application/x-cb7;application/x-cbr;application/x-cbt;application/x-cbz;application/x-ext-cb7;application/x-ext-cbr;application/x-ext-cbt;application/x-ext-cbz;application/x-ext-djv;application/x-ext-djvu;image/vnd.djvu;image/vnd.djvu+multipage;application/pdf;application/x-bzpdf;application/x-ext-pdf;application/x-gzpdf;application/x-xzpdf;application/illustrator;image/tiff;
+X-Ubuntu-Gettext-Domain=papers
 EOF
 
 informAboutProcedureEnd
