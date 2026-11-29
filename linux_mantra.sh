@@ -890,10 +890,7 @@ informAboutProcedureStart
 echo "1. Purging an existing vim/NeoVim setup if present..."
 # Remove everything this procedure installs so it can be safely rerun from a clean
 # state (mirrors the IntelliJ IDEA procedure).
-nvimPids=$(pgrep -x nvim)
-if [[ -n "${nvimPids}" ]]; then
-    kill "${nvimPids}"
-fi
+pkill -x nvim # signals every matching process; does nothing if none runs
 if brew list neovim > /dev/null 2>&1; then
     brew uninstall neovim
 fi
@@ -2445,10 +2442,7 @@ if [[ "${isLinux}" == true ]] && [[ "${isMacOS}" == false ]];
 fi
 
 printf "\n2. Purging IntelliJ IDEA if present...\n"
-pids=$(pgrep -f idea)
-if [[ -n "${pids}" ]]; then
-    kill "${pids}"
-fi
+pkill -f idea # signals every matching process; does nothing if none runs
 if [[ "${isLinux}" == true ]] && [[ "${isMacOS}" == false ]];
   then
     sudo snap remove intellij-idea
@@ -2511,10 +2505,7 @@ echo "   -> Get settings from Account"
 echo "Wait until settings are synchronized. After the synchronization is finished, press Enter to continue..."
 read -r
 echo "Shutting down IntelliJ IDEA..."
-pids=$(pgrep -f idea)
-if [[ -n "${pids}" ]]; then
-    kill "${pids}"
-fi
+pkill -f idea # signals every matching process; does nothing if none runs
 
 echo "Starting IntelliJ IDEA..."
 nohup "${launcherPath}" nosplash "${tempProjectDir}" > /dev/null 2>&1 &
