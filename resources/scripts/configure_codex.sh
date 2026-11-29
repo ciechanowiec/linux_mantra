@@ -124,6 +124,27 @@ set_toml_table_value() {
     ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
 }
 
+remove_toml_table_value() {
+    targetFile="$1"
+    tableName="$2"
+    settingName="$3"
+    tmpFile="${targetFile}.tmp"
+
+    [[ -f "${targetFile}" ]] || return
+    awk -v table="${tableName}" -v name="${settingName}" '
+        /^[[:space:]]*\[/ { inTargetTable = ($0 == "[" table "]") }
+        inTargetTable {
+            candidate = $0
+            sub(/=.*/, "", candidate)
+            gsub(/[[:space:]]/, "", candidate)
+            if (candidate == name) {
+                next
+            }
+        }
+        { print }
+    ' "${targetFile}" > "${tmpFile}" && mv "${tmpFile}" "${targetFile}"
+}
+
 # Earlier versions of this script wrote the whole configuration as one block
 # between "# BEGIN/END MANTRA CODEX CONFIG" markers, with dotted root keys such
 # as `features.apps = true`. The setters below write `[features]` and
@@ -224,7 +245,11 @@ set_root_toml_value "${codexConfigFile}" "project_doc_max_bytes" "65536"
 # Codex-specific quality-of-life features.
 set_toml_table_value "${codexConfigFile}" "features" "apps" "true"
 set_toml_table_value "${codexConfigFile}" "features" "hooks" "true"
-set_toml_table_value "${codexConfigFile}" "features" "multi_agent" "true"
+# Subagents: `multi_agent` is deprecated (and on by default), so setting it only
+# triggers a startup warning. Its stable successor `multi_agent_v2` is off by
+# default and is enabled here; the old key is dropped from earlier runs.
+remove_toml_table_value "${codexConfigFile}" "features" "multi_agent"
+set_toml_table_value "${codexConfigFile}" "features" "multi_agent_v2" "true"
 set_toml_table_value "${codexConfigFile}" "features" "shell_snapshot" "true"
 
 # Codex must not keep cross-session memories (chat history in sessions/ and
@@ -237,10 +262,10 @@ set_toml_table_value "${codexConfigFile}" "memories" "generate_memories" "false"
 set_toml_table_value "${codexConfigFile}" "memories" "use_memories" "false"
 
 # Offer both close Claude equivalents and useful Codex-specific capabilities.
-set_toml_table_value "${codexConfigFile}" "tool_suggest" "discoverables" '[{ type = "plugin", id = "browser@openai-bundled" }, { type = "plugin", id = "chrome@openai-bundled" }, { type = "plugin", id = "computer-use@openai-bundled" }, { type = "plugin", id = "github@openai-curated" }, { type = "plugin", id = "codex-security@openai-curated" }, { type = "plugin", id = "build-web-apps@openai-curated" }, { type = "plugin", id = "openai-developers@openai-curated" }, { type = "plugin", id = "superpowers@openai-curated" }, { type = "plugin", id = "cloudflare@openai-curated" }]'
+set_toml_table_value "${codexConfigFile}" "tool_suggest" "discoverables" '[{ type = "plugin", id = "browser@openai-bundled" }, { type = "plugin", id = "chrome@openai-bundled" }, { type = "plugin", id = "computer-use@openai-bundled" }, { type = "plugin", id = "github@openai-curated-remote" }, { type = "plugin", id = "codex-security@openai-curated-remote" }, { type = "plugin", id = "build-web-apps@openai-curated-remote" }, { type = "plugin", id = "openai-developers@openai-curated-remote" }, { type = "plugin", id = "superpowers@openai-curated-remote" }, { type = "plugin", id = "cloudflare@openai-curated-remote" }]'
 
 # Do not suggest Figma even if it is present in a configured marketplace.
-set_toml_table_value "${codexConfigFile}" "tool_suggest" "disabled_tools" '[{ type = "plugin", id = "figma@openai-curated" }]'
+set_toml_table_value "${codexConfigFile}" "tool_suggest" "disabled_tools" '[{ type = "plugin", id = "figma@openai-curated-remote" }]'
 
 # Update only the owned MCP keys so Codex can retain per-server state such as
 # enabled/disabled flags alongside the mantra defaults.
@@ -354,18 +379,22 @@ else
     echo "Skipping Codex tab status: needs macOS, iTerm2's cc-status helper (${ccStatusBinary}) and ${codexStatusHook}."
 fi
 if command -v codex >/dev/null 2>&1; then
-    remove_codex_plugin "figma@openai-curated"
+    remove_codex_plugin "figma@openai-curated-remote"
 
+    # OpenAI-curated plugins come from the `openai-curated-remote` marketplace,
+    # which Codex lists only for a signed-in account (run `codex login` first).
+    # Not every plugin is offered on every platform (on Linux, browser, chrome,
+    # computer-use and cloudflare are not), so a failed install only prints a hint.
     echo "Installing Claude-equivalent and Codex-specific plugins..."
     install_codex_plugin "browser@openai-bundled"
     install_codex_plugin "chrome@openai-bundled"
     install_codex_plugin "computer-use@openai-bundled"
-    install_codex_plugin "github@openai-curated"
-    install_codex_plugin "codex-security@openai-curated"
-    install_codex_plugin "build-web-apps@openai-curated"
-    install_codex_plugin "openai-developers@openai-curated"
-    install_codex_plugin "superpowers@openai-curated"
-    install_codex_plugin "cloudflare@openai-curated"
+    install_codex_plugin "github@openai-curated-remote"
+    install_codex_plugin "codex-security@openai-curated-remote"
+    install_codex_plugin "build-web-apps@openai-curated-remote"
+    install_codex_plugin "openai-developers@openai-curated-remote"
+    install_codex_plugin "superpowers@openai-curated-remote"
+    install_codex_plugin "cloudflare@openai-curated-remote"
 fi
 
 echo "Codex setup complete. Run 'codex login' later to authenticate on this machine."
