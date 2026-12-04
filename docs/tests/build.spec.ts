@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   ASCIIDOCTOR_STYLESHEET,
   buildSite,
+  FAVICON,
   FONT_STYLESHEET,
   FOOTER_SCRIPT,
   STYLESHEETS,
@@ -15,7 +16,18 @@ import {
 const sorted = (names: readonly string[]): readonly string[] =>
   names.toSorted((first: string, second: string): number => first.localeCompare(second))
 
-const TOP_LEVEL: readonly string[] = sorted([...STYLESHEETS, FOOTER_SCRIPT, VENDOR])
+const TOP_LEVEL: readonly string[] = sorted([...STYLESHEETS, FOOTER_SCRIPT, FAVICON, VENDOR])
+
+// The eight bytes every PNG file opens with.
+const PNG_SIGNATURE: Buffer = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+// The size the favicon is drawn at, and the most bytes a page may spend on it.
+const ICON_SIDE: number = 256
+
+const ICON_BYTES: number = 8192
+
+// The bit depth and colour type of an eight-bit RGBA image in the PNG header.
+const RGBA: readonly number[] = [8, 6]
 
 // A stylesheet reference to another origin: an import or a url() naming a scheme, or a protocol-relative one.
 const REMOTE_REFERENCE: RegExp = /(?:@import\s+|url\(\s*)["']?(?:[a-z][a-z\d+.-]*:|\/\/)(?!\/)/iu
@@ -52,6 +64,27 @@ describe('the site build', (): void => {
       ),
     )
     expect([sorted(await readdir(DESTINATION)), copies]).toEqual([TOP_LEVEL, STYLESHEETS.map((): boolean => true)])
+  })
+
+  it('serves the favicon as a small, square RGBA PNG at the size it is drawn at', async (): Promise<void> => {
+    const icon: Buffer = await builtBytes(FAVICON)
+    // The header chunk follows the signature: its length and type, then the width, the height, the bit depth and
+    // the colour type.
+    expect({
+      same: icon.equals(await readFile(path.join('src', 'icons', FAVICON))),
+      signature: icon.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE),
+      header: icon.toString('latin1', 12, 16),
+      side: [icon.readUInt32BE(16), icon.readUInt32BE(20)],
+      format: [icon[24], icon[25]],
+      small: icon.length <= ICON_BYTES,
+    }).toEqual({
+      same: true,
+      signature: true,
+      header: 'IHDR',
+      side: [ICON_SIDE, ICON_SIDE],
+      format: RGBA,
+      small: true,
+    })
   })
 
   it('bundles a classic script that a plain script element can run, with tocbot inside it', async (): Promise<void> => {

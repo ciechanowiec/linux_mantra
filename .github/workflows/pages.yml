@@ -1,6 +1,6 @@
-# Publishes the GitHub Pages site: the stylesheets and the footer script that AsciiDoc documents load from
-# https://www.ciechanowiec.eu/linux_mantra/. Maven builds them from docs/ on the Node and pnpm the Airness
-# release pins, into docs/target/site, which is deployed as the site root so every file keeps its URL.
+# Publishes the GitHub Pages site: the stylesheets, the footer script and the favicon that AsciiDoc documents
+# load from https://www.ciechanowiec.eu/linux_mantra/. Maven builds them from docs/ on the Node and pnpm the
+# Airness release pins, into docs/target/site, which is deployed as the site root so every file keeps its URL.
 name: 'Pages'
 
 on:

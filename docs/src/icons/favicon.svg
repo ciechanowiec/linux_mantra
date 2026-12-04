@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>A page of text</title>
+  <rect width="64" height="64" rx="14" fill="#1b3a6b"/>
+  <path d="M19 11h18l9 9v33H19z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M37 11v9h9z" fill="#aebcd4" stroke="#aebcd4" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="24" y="27" width="17" height="4" rx="2" fill="#1b3a6b"/>
+  <rect x="24" y="35" width="17" height="4" rx="2" fill="#1b3a6b"/>
+  <rect x="24" y="43" width="11" height="4" rx="2" fill="#1b3a6b"/>
+</svg>

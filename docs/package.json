@@ -2,7 +2,7 @@
   "name": "linux-mantra-pages",
   "version": "1.0.0",
   "private": true,
-  "description": "The stylesheets and the footer script that AsciiDoc documents load from the GitHub Pages site of linux_mantra.",
+  "description": "The stylesheets, the footer script and the favicon that AsciiDoc documents load from the GitHub Pages site of linux_mantra.",
   "license": "MIT-0",
   "type": "module",
   "imports": {

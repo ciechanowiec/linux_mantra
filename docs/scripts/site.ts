@@ -14,6 +14,12 @@ export const FOOTER_SCRIPT: string = 'adoc-docinfo-footer.js'
  */
 export const STYLESHEETS: readonly string[] = ['adoc-css-style.css', 'adoc-docinfo.css', 'font-awesome.css']
 
+/**
+ * The icon the published documents name as their favicon, served under this name at the top of the site. It is
+ * rendered at 256 by 256 pixels from `src/icons/favicon.svg`.
+ */
+export const FAVICON: string = 'favicon.png'
+
 /** The directory of the site the third-party files the stylesheets import are served from. */
 export const VENDOR: string = 'vendor'
 
@@ -193,9 +199,9 @@ const BANNER: string =
   '/* Built from the TypeScript sources under docs/src of https://github.com/ciechanowiec/linux_mantra. */'
 
 /**
- * Builds the GitHub Pages site: the footer script bundled into a classic script, beside the stylesheets and the
- * third-party files they import. The footer script and the stylesheets land at the top of the destination, so the
- * site serves each at the URL the documents name.
+ * Builds the GitHub Pages site: the footer script bundled into a classic script, beside the stylesheets, the
+ * favicon and the third-party files the stylesheets import. The footer script, the stylesheets and the favicon land
+ * at the top of the destination, so the site serves each at the URL the documents name.
  * @param destination the directory to replace with the site, which is never a tracked one
  */
 export const buildSite = async (destination: string): Promise<void> => {
@@ -218,6 +224,7 @@ export const buildSite = async (destination: string): Promise<void> => {
       async (name: string): Promise<void> =>
         copyFile(path.join(PROJECT, 'src', 'styles', name), path.join(destination, name)),
     ),
+    copyFile(path.join(PROJECT, 'src', 'icons', FAVICON), path.join(destination, FAVICON)),
     writeVendored(destination),
   ])
 }

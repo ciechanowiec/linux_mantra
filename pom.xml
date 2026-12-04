@@ -43,8 +43,8 @@
 
     <properties>
         <!--
-            The GitHub Pages site: the stylesheets and the footer script that AsciiDoc documents across the
-            author's repositories load from https://www.ciechanowiec.eu/linux_mantra/.
+            The GitHub Pages site: the stylesheets, the footer script and the favicon that AsciiDoc documents
+            across the author's repositories load from https://www.ciechanowiec.eu/linux_mantra/.
         -->
         <airness.node.projects>docs</airness.node.projects>
         <!-- The package Airness analyzes as project-owned code; the repository holds no Java. -->
@@ -55,7 +55,7 @@
         <plugins>
             <!--
                 Builds the GitHub Pages site into docs/target/site: the footer script bundled from its TypeScript
-                sources into a classic script, beside the two stylesheets. The Pages workflow publishes that
+                sources into a classic script, beside the stylesheets and the favicon. The Pages workflow publishes that
                 directory as the site root, so every file keeps the URL the documents already name.
             -->
             <plugin>
