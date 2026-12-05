@@ -699,8 +699,16 @@ body.toc2 {
 
 /* --- Good and bad examples ----------------------------------------------- */
 
+/* The block alone spaces what follows it. The default sheet also gives the
+   framed content a bottom margin, which collapses into the block's own margin in
+   normal flow but adds to it in a list item: each item is a grid, and a grid
+   item's margins never collapse. */
 .exampleblock {
-    margin-bottom: 1.1em;
+    margin-bottom: 1.25em;
+}
+
+.exampleblock > .content {
+    margin-bottom: 0;
 }
 
 .exampleblock.good-example > .content,
