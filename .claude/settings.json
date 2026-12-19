@@ -13,7 +13,14 @@
       "Edit(.airness/test.gitconfig)",
       "Edit(docs/eslint.config.mjs)",
       "Edit(docs/vitest.config.mts)",
-      "Edit(docs/.airness/npm-registry.py)"
+      "Edit(docs/.airness/npm-registry.py)",
+      "Edit(.airness/toolchain.properties)",
+      "Edit(.airness/toolchain.sh)",
+      "Edit(.devcontainer/Dockerfile)",
+      "Edit(.devcontainer/devcontainer.json)",
+      "Edit(.devcontainer/build.sh)",
+      "Edit(.devcontainer/start-docker.sh)",
+      "Edit(.devcontainer/ci-start.sh)"
     ]
   }
 }

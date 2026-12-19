@@ -14,7 +14,7 @@ import {
 } from '#scripts/site'
 
 const sorted = (names: readonly string[]): readonly string[] =>
-  names.toSorted((first: string, second: string): number => first.localeCompare(second))
+  names.toSorted((first: string, second: string): number => Number(first > second) - Number(first < second))
 
 const TOP_LEVEL: readonly string[] = sorted([...STYLESHEETS, FOOTER_SCRIPT, FAVICON, VENDOR])
 

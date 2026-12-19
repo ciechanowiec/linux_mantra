@@ -1,0 +1,29 @@
+{
+  "name": "Airness development container",
+  "image": "ghcr.io/ciechanowiec/airness-devcontainer:2dc77161f8caaf1a",
+  "initializeCommand": "sh .devcontainer/build.sh",
+  "privileged": true,
+  "init": true,
+  "overrideCommand": false,
+  "containerUser": "root",
+  "remoteUser": "airness",
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "mounts": [
+    "source=airness-m2,target=/home/airness/.m2,type=volume",
+    "source=airness-cache,target=/home/airness/.cache/airness,type=volume",
+    "source=airness-docker-${devcontainerId},target=/var/lib/docker,type=volume"
+  ],
+  "remoteEnv": {
+    "CI": "${localEnv:CI}",
+    "MAVEN_ARGS": "${localEnv:MAVEN_ARGS}",
+    "MAVEN_OPTS": "-Daether.syncContext.named.factory=file-lock -Daether.syncContext.named.nameMapper=file-gav ${localEnv:MAVEN_OPTS}"
+  },
+  "postStartCommand": "timeout 120 sh -c 'until docker info > /dev/null 2>&1; do sleep 1; done'",
+  "waitFor": "postStartCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": ["vscjava.vscode-java-pack", "dbaeumer.vscode-eslint"]
+    }
+  }
+}

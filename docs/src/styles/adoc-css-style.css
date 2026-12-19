@@ -746,8 +746,7 @@ body.toc2 {
 
 code,
 pre,
-kbd,
-tt {
+kbd {
     font-family: var(--ad-font-mono);
     font-variant-numeric: lining-nums tabular-nums;
 }

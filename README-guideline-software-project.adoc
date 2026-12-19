@@ -11,15 +11,20 @@
 :toc: left
 :toclevels: 5
 :icons: font
+:iconfont-remote!:
 :linkcss:
 :sourcedir: {docdir}
 :stylesdir: https://www.ciechanowiec.eu/linux_mantra/
 :stylesheet: adoc-css-style.css
+:favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png
 :source-highlighter: rouge
 :rouge-css: style
 :!table-caption:
 :!figure-caption:
 :!example-caption:
+:idprefix:
+:idseparator: -
+:lang: en
 
 ifdef::backend-html5[]
 ifndef::env-github[]
@@ -188,7 +193,8 @@ This section describes the state of the source code: its size, its types, its na
 |Control-structure nesting depth |3 levels
 |Line length |120 characters
 |===
-. The parameter cap doesn't bind on a xref:#callable[callable] that overrides another, because it doesn't choose its own parameter list. Every other cap binds.
+. A line is a physical line of a file, blank and comment lines included.
+. [[cap-exceptions]]A cap binds on every construct it measures. The only exception is a construct whose measured value doesn't reflect the logic that the cap limits, such as a xref:#callable[callable] that overrides another and therefore doesn't choose its own parameter list. The xref:#harness[harness] declares each such exception, and the excepted construct stays bound by every other cap.
 . Where no tool for the programming language or platform measures a cap, a script of the xref:#governed-repository[governed repository] measures that cap, and the script is a xref:#check[check].
 . Code that grows past a cap is refactored until every measured value meets the cap. A cap is never raised. A xref:#governed-repository[governed repository] may set caps stricter than the table and never sets looser ones.
 
@@ -234,7 +240,7 @@ This section describes the state of the source code: its size, its types, its na
 [[banned-constructs]]
 === Banned Constructs
 
-. A bare number in code is banned: a number appears only in the declaration of a named constant. The only exception is a short structural-value allowlist, such as 0 and 1, that the xref:#governed-repository[governed repository] declares.
+. [[bare-numbers]]A bare number in code is banned: a number appears only where a declaration names it. The exceptions are the structural values, such as 0 and 1, that the xref:#governed-repository[governed repository] declares in a short allowlist, and the inputs and expected values that a test states.
 . Dead code is banned: a xref:#check[check] fails on an unused file, an unused xref:#callable[callable], an unused parameter, an unused dependency, and an unused export outside the declared public interface of the xref:#governed-repository[governed repository].
 . `TODO` and `FIXME` comments are banned.
 . A call to an API that its own supplier marks deprecated in the released artifact is banned.
@@ -301,6 +307,9 @@ These rules govern access, authentication, audit events, and data handling where
 
 . Every package in the xref:#resolved-set[resolved set] carries a license that appears on a license allowlist the xref:#governed-repository[governed repository] declares. A xref:#check[check] reads the license of each such package and fails on a license outside the license allowlist.
 . The license allowlist names license identifiers, not individual packages. A package whose license the xref:#check[check] can't resolve fails the check, like any package whose license lies outside the license allowlist.
+. A product that ships third-party code carries a generated notices file that names each shipped package with its license and holds the full text of each license and every notice file the packages carry. A xref:#check[check] reads the finished product and fails when the file is missing.
+. A product ships a package under the Lesser General Public License only in a form a recipient can replace with a modified version. A xref:#check[check] fails when such a package is merged into or modified within the product.
+. A committed file of a kind that is usually third-party work, such as a font, a native library or a model, declares its copyright and license in a file beside it. A xref:#check[check] fails when that declaration is missing or names a license outside the license allowlist that isn't the project's own.
 
 [[dependency-vulnerabilities]]
 === Known Vulnerabilities
@@ -320,10 +329,10 @@ These rules govern access, authentication, audit events, and data handling where
 [[dependency-freshness]]
 === Freshness
 
-. The freshness xref:#check[check] compares every xref:#versioned-input[versioned input] with its latest stable version. Its [[update-report]]_update report_ lists every newer stable version and names the declaring manifest for a xref:#declared-coordinate[declared coordinate] or the declaring property and replacement digest for a container image. Every build produces the report. A newer stable version doesn't fail the build on its own.
+. The freshness xref:#check[check] compares every xref:#versioned-input[versioned input] with its latest stable version. Its [[update-report]]_update report_ lists every newer stable version and names the declaring manifest for a xref:#declared-coordinate[declared coordinate] or the declaring property and replacement digest for a container image. It also lists newer stable tags of every container image that a file of the xref:#governed-repository[governed repository] names by a release tag. Every build produces the report. A newer stable version doesn't fail the build on its own.
 . The [[freshness-bound]]_freshness bound_ applies only to xref:#declared-coordinate[declared coordinates] and is fixed at a gap of two major versions. A xref:#governed-repository[governed repository] doesn't configure it. A declared coordinate becomes noncompliant when its latest stable version is at least two major versions ahead. For example, version 71 fails when version 73 is available.
 . For a xref:#declared-coordinate[declared coordinate], the freshness xref:#check[check] uses the numeric major version. For a version beginning with a four-digit year from 2000 through 2099, it treats the year as the major version. The check excludes version schemes with neither a numeric major nor a leading year and doesn't inspect transitive packages in the xref:#resolved-set[resolved set].
-. Because the freshness xref:#check[check] reads public package and image registries, the section xref:#check-qualities[] excludes it from determinism. A gap below the xref:#freshness-bound[freshness bound] passes, and a gap that reaches it fails. An unreachable registry also fails the check.
+. Because the freshness xref:#check[check] reads public package and image registries, the section xref:#check-qualities[] excludes it from determinism. A gap below the xref:#freshness-bound[freshness bound] passes, and a gap that reaches it fails. An unreachable registry also fails the check. A refused anonymous read of an image that the repository names only lists the image as unread.
 
 [[testing]]
 == Testing
@@ -338,7 +347,7 @@ This section describes the state of the test suite and what it proves.
 . A service that exists only outside the machine is exercised through a local component that implements its protocol. The local component supplies the protocol's behavior on the machine that runs the test.
 . A xref:#check[check] fails on the construction of a xref:#substitute[substitute] in test code. The check names the libraries and framework declarations of the programming language or platform that install a substitute in place of a xref:#real-component[real component]. The check binds xref:#substitute-criterion[the substitute criterion] and not a name, so a local component stays available however its library is named.
 . A test-only imitation of a framework's web layer is a xref:#substitute[substitute] under xref:#substitute-criterion[the substitute criterion]. It skips the server, the serialization, the filter ordering, and the error handling a real request passes through, so a test written against it proves the handler ran rather than that the endpoint works. The framework's own request pipeline isn't an imitation. It's the code a live request runs, so an endpoint driven through it in the process under test is driven against a xref:#real-component[real component]. Driving that pipeline in process reaches neither the socket nor whatever the server wraps around it. At least one test therefore starts the real application on a local port, because a suite that never starts it can pass an application that doesn't start.
-. Test code passes the same xref:#check[static-analysis checks] as production code.
+. Test code passes the same xref:#check[static-analysis checks] as production code, within the exceptions that the rules on xref:#cap-exceptions[caps] and xref:#bare-numbers[bare numbers] declare.
 
 [[security-tests]]
 === Security Tests
@@ -388,8 +397,8 @@ feat(obfuscation): mask bearer tokens in request headers
 
 Provider tokens leaked into the proxy logs through the header dump. Masking them in the header parser closes the leak for every consumer.
 ----
-. No commit message attributes the change to an AI agent or to an AI agent session. No co-authorship trailer, sign-off address, session identifier, or generated-by signature that names an AI agent or the session that produced the change appears in any commit message. A xref:#check[check] scans each commit message for the known attribution markers and fails on a finding. Because no pattern can enumerate every AI agent, an xref:#instruction-file[instruction file] states the rule in prose as well, and an inspection against the wording of that rule decides a marker the check doesn't yet know.
-. The xref:#check[commit-message checks] are deterministic per commit, so the xref:#verification-command[verification command] applies them not only to new commits but to every commit reachable from the head of the main branch, back to and including the first commit, and fails when any commit violates one. Every commit satisfied the checks when it was recorded, so the commit history stays compliant by construction, and a failure signals a commit that reached the branch without the required verification.
+. No commit attributes the change to an AI agent or to an AI agent session: no co-authorship trailer, session identifier, or generated-by signature in its message names one, and no AI agent is its author or committer. A xref:#check[check] scans each commit for the known attribution markers and agent identities and fails on a finding. Because no pattern can enumerate every AI agent, an xref:#instruction-file[instruction file] states the rule in prose as well, and an inspection against the wording of that rule decides a marker the check doesn't yet know.
+. The xref:#check[commit checks] of this section are deterministic per commit. The xref:#verification-command[verification command] therefore applies them not only to new commits but to every commit reachable from the head of the main branch, back to and including the first commit, and fails when any commit violates one.
 
 [[linear-history]]
 === Linear History
@@ -473,7 +482,6 @@ adocent watch "{docname}{docfilesuffix}"
 ifdef::backend-html5[]
 ifndef::env-github[]
 ++++
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
 <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
 ++++
 endif::[]
