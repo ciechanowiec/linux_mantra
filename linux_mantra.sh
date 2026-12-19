@@ -528,6 +528,17 @@ export PATH="${HOME}/.local/bin:${PATH}"
 installerScript=$(curl -fsSL https://claude.ai/install.sh)
 bash <<< "${installerScript}"
 
+echo "Installing uv (Python package and tool runner)..."
+# The aws-core Claude Code plugin enabled below starts its AWS documentation MCP
+# server with `uvx`, which comes with uv.
+# uv ships in neither apt nor snap, so use the official installer (same
+# `curl ... | sh` pattern as deno/Claude Code above). It installs to
+# $HOME/.local/bin, which the Claude Code step above put on PATH.
+# UV_NO_MODIFY_PATH=1 keeps it from editing shell files.
+# Docs: https://docs.astral.sh/uv/reference/installer/
+installerScript=$(curl -LsSf https://astral.sh/uv/install.sh)
+UV_NO_MODIFY_PATH=1 sh <<< "${installerScript}"
+
 echo "Configuring Claude Code settings..."
 claudeSettingsFile="${HOME}/.claude/settings.json"
 mkdir -p "${HOME}/.claude"
@@ -550,6 +561,24 @@ fi
 # resources/scripts/claude_statusline.sh, which the mantra copies to ~/scripts
 # with the other helper scripts. Claude Code runs the command through a shell
 # each time it refreshes the status line, so the ~ resolves then.
+# modelSettings pins Opus 5.5 to high effort and gives each model a 1M-token
+# context before auto-compaction. Its keys are model IDs, so they are pinned
+# versions: when new models ship, update them like any other pinned version.
+# The built-in cc-plugin-plan plugin stays switched off.
+# The `. * {...}` merge can only add keys, so a plugin dropped from
+# enabledPlugins would stay enabled on a machine configured by an older mantra
+# version. retiredClaudePlugins lists those plugins: the merge deletes them from
+# enabledPlugins, and the step after it uninstalls them. The
+# anthropic-agent-skills marketplace is retired with document-skills, its only
+# plugin: the built-in pptx, xlsx, docx and pdf skills replace them.
+retiredClaudePlugins=(
+    "figma@claude-plugins-official"
+    "document-skills@anthropic-agent-skills"
+    "code-review@claude-plugins-official"
+    "feature-dev@claude-plugins-official"
+    "pr-review-toolkit@claude-plugins-official"
+    "explanatory-output-style@claude-plugins-official"
+)
 jq '. * {
   "theme": "auto",
   "statusLine": { "type": "command", "command": "~/scripts/claude_statusline.sh" },
@@ -557,25 +586,27 @@ jq '. * {
   "attribution": { "commit": "", "pr": "" },
   "permissions": { "defaultMode": "bypassPermissions" },
   "skipDangerousModePermissionPrompt": true,
-  "extraKnownMarketplaces": {
-    "anthropic-agent-skills": { "source": { "source": "github", "repo": "anthropics/skills" } }
+  "modelSettings": {
+    "claude-opus-5-5": { "effortLevel": "high", "autoCompactWindow": 1000000 },
+    "claude-fable-5-2": { "autoCompactWindow": 1000000 },
+    "claude-sonnet-5-5": { "autoCompactWindow": 1000000 },
+    "claude-haiku-5-5": { "autoCompactWindow": 1000000 }
   },
   "enabledPlugins": {
-    "document-skills@anthropic-agent-skills": true,
     "jdtls-lsp@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
     "playwright@claude-plugins-official": true,
     "chrome-devtools-mcp@claude-plugins-official": true,
-    "feature-dev@claude-plugins-official": true,
-    "code-review@claude-plugins-official": true,
-    "pr-review-toolkit@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
-    "explanatory-output-style@claude-plugins-official": true
+    "aws-core@claude-plugins-official": true,
+    "cc-plugin-plan@builtin": false
   }
 }
-| del(.enabledPlugins["figma@claude-plugins-official"])
+| .enabledPlugins |= with_entries(select(.key | IN($ARGS.positional[]) | not))
+| del(.extraKnownMarketplaces["anthropic-agent-skills"])
+| if .extraKnownMarketplaces == {} then del(.extraKnownMarketplaces) else . end
 | .permissions.allow = (((.permissions.allow // []) + [
     "Bash(apt list *)",
     "Bash(apt search *)",
@@ -692,14 +723,30 @@ jq '. * {
     "Bash(pnpm publish*)",
     "Bash(yarn publish*)"
   ]) | unique)
-' "${claudeSettingsFile}" > "${claudeSettingsFile}.tmp" \
+' "${claudeSettingsFile}" --args "${retiredClaudePlugins[@]}" > "${claudeSettingsFile}.tmp" \
     && mv "${claudeSettingsFile}.tmp" "${claudeSettingsFile}"
 
-# Remove Figma when upgrading a machine configured by an older mantra version.
+# Uninstall the retired plugins when upgrading a machine configured by an older
+# mantra version, then remove the marketplace that only served document-skills.
 claudePlugins=$(claude plugin list --json)
-if jq -e 'any(.[]; .id == "figma@claude-plugins-official" and .scope == "user")' >/dev/null <<< "${claudePlugins}"; then
-    claude plugin uninstall "figma@claude-plugins-official" --scope user --yes
+for retiredClaudePlugin in "${retiredClaudePlugins[@]}"; do
+    if jq -e --arg id "${retiredClaudePlugin}" 'any(.[]; .id == $id and .scope == "user")' >/dev/null <<< "${claudePlugins}"; then
+        claude plugin uninstall "${retiredClaudePlugin}" --scope user --yes
+    fi
+done
+claudeMarketplaces=$(claude plugin marketplace list --json)
+if jq -e 'any(.[]; .name == "anthropic-agent-skills")' >/dev/null <<< "${claudeMarketplaces}"; then
+    claude plugin marketplace remove "anthropic-agent-skills"
 fi
+
+echo "Installing the global Claude Code instructions..."
+# A rule file in ~/.claude/rules without a `paths` field loads in every session
+# in every repository, like ~/.claude/CLAUDE.md. It is used instead of that file
+# because Airness forbids any file named CLAUDE.md in this repository. The
+# mantra owns the file: edit resources/claude/HOME/.claude/rules/global.md, not
+# the copy.
+mkdir -p "${HOME}/.claude/rules"
+cp "${resourcesDir}/claude/HOME/.claude/rules/global.md" "${HOME}/.claude/rules/global.md"
 
 echo "Registering the draw.io MCP server (lets Claude Code generate editable .drawio diagrams)..."
 # The official @drawio/mcp stdio server opens diagrams in the browser-based

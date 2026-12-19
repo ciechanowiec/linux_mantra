@@ -72,6 +72,7 @@ Other conventions:
 
 - `resources/linux/`, `resources/mac/` - OS-specific config payloads dropped onto the target system.
 - `resources/scripts/` - standalone helper scripts the mantra installs into the user's PATH (e.g. `idea.sh`, `xplr.sh`, the `colima_*` and `docker_clean*` family).
+- `resources/claude/` - Claude Code payloads for both OSes, copied into place by the Claude Code step. `resources/claude/HOME/.claude/rules/global.md` holds the global instructions for every session.
 - `resources/fernflower/` - bundled `fernflower.jar` (the script mounts it instead of installing a separate decompiler; CFR was tried and rejected - see comments in the FERNFLOWER block).
 - `resources/font/`, `resources/xplr/`, `resources/intellij-idea-*-settings-export.zip` - assets the script copies into place.
 
