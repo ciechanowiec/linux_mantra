@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Git takes a file for text when it holds no NUL, no lone CR and few control bytes, and then rewrites its CRLF line
+# endings, which moves the byte offsets a PDF records for its own objects. A PDF is binary whatever its bytes hold.
+*.pdf binary
