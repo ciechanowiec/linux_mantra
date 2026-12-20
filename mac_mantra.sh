@@ -2625,6 +2625,12 @@ sethandler <C-b> a:ide
 
 " Fix this behaviour: after ESC to close the popup menu, the cursor moves left instead of staying in the space place
 map <C-F10> <Action>(ShowPopupMenu)<Right>
+
+" Move by screen lines on soft-wrapped lines (IdeaVim 2.50.0 made j/k move by file lines, as in Vim - VIM-531):
+nnoremap j gj
+nnoremap k gk
+xnoremap j gj
+xnoremap k gk
 EOF
 
 informAboutProcedureEnd
