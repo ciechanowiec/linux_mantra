@@ -1,6 +1,6 @@
 # Publishes the GitHub Pages site: the stylesheets, the footer script and the favicon that AsciiDoc documents
-# load from https://www.ciechanowiec.eu/linux_mantra/. Maven builds them from docs/ on the Node and pnpm the
-# Airness release pins, into docs/target/site, which is deployed as the site root so every file keeps its URL.
+# load from https://www.ciechanowiec.eu/linux_mantra/. Maven builds them from docs/ inside the Airness dev
+# container, on the toolchain the Airness release pins, into docs/target/site, which is deployed as the site root so every file keeps its URL.
 name: 'Pages'
 
 on:
@@ -20,34 +20,34 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: 'Checkout'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: 'Set up Java'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      # The dev container binds its Maven repository to this runner directory, so the cache serves the build inside.
+      - name: 'Cache the Maven repository'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          distribution: 'temurin'
-          java-version-file: '.java-version'
-          cache: 'maven'
-      - name: 'Install Maven 3.10.0'
-        run: |
-          set -eu
-          archive="$RUNNER_TEMP/apache-maven-3.10.0-bin.tar.gz"
-          curl --fail --silent --show-error --location \
-            'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.tar.gz' \
-            --output "$archive"
-          printf '%s  %s\n' \
-            '908b1501bfb420bf7c8affb855534a9c407fd6099367bfb9f2f2dcb8e9799102bffb84518cde74c679bd76870247c6528683abdd620581bffa90f95d92d175aa' \
-            "$archive" | sha512sum --check
-          tar -xzf "$archive" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/apache-maven-3.10.0/bin" >> "$GITHUB_PATH"
-      # The node-run execution of the root pom.xml builds the site in generate-resources, after the pinned Node
-      # and pnpm are installed and the locked dependencies of docs/ are installed with them.
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ runner.arch }}-
+      # Airness fails every CI build that runs outside the dev container the managed files under .devcontainer
+      # describe, because only there does the build run the toolchain .airness/toolchain.properties pins. The
+      # managed script starts it, so this step stays as it is when Airness changes the toolchain.
+      - name: 'Start the dev container'
+        # The mirror of the toolchain archives, when the repository has one, in a secret that masks the credentials
+        # its address may carry. Only this step installs the toolchain, so only it receives the secret.
+        env:
+          AIRNESS_TOOLCHAIN_MIRROR: ${{ secrets.AIRNESS_TOOLCHAIN_MIRROR }}
+        run: sh .devcontainer/ci-start.sh
+      # The node-run execution of the root pom.xml builds the site in generate-resources, after the locked
+      # dependencies of docs/ are installed with the pinned Node and pnpm. The workspace is bound into the dev
+      # container, so the site lands in docs/target/site on the runner.
       - name: 'Build the site'
-        run: mvn --batch-mode generate-resources
+        run: devcontainer exec --workspace-folder . mvn --batch-mode generate-resources
       - name: 'Upload the site'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
