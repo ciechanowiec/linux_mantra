@@ -36,15 +36,6 @@
         "pattern": "src/main.ts",
         "reason": "the build script bundles it into adoc-docinfo-footer.js, the classic script the published documents load"
       }
-    ],
-    "vulnerabilityAllowlist": [
-      {
-        "package": "glob",
-        "advisory": "GHSA-c6wh-w8c3-cv3g",
-        "reason": "glob reaches the project only through the Opal runtime of @asciidoctor/core 3.0, whose processor the build never loads or runs: the build resolves the package to copy its asciidoctor.css into the site, and the site serves that stylesheet alone, so no glob call, ignore option or root path is ever evaluated",
-        "mitigation": "Remove this entry once @asciidoctor/core leaves the 3.0 line or its Opal runtime takes a glob release at 14.0.6 or later, which fixes the advisory",
-        "addedOn": "2026-12-19"
-      }
     ]
   }
 }
