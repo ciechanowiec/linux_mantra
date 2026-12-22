@@ -1032,7 +1032,7 @@ fi
 # resources/scripts/claude_statusline.sh, which the mantra copies to ~/scripts
 # with the other helper scripts. Claude Code runs the command through a shell
 # each time it refreshes the status line, so the ~ resolves then.
-# modelSettings pins Opus 5.5 to high effort and gives each model a 1M-token
+# modelSettings pins Opus 5.6 to high effort and gives each model a 1M-token
 # context before auto-compaction. Its keys are model IDs, so they are pinned
 # versions: when new models ship, update them like any other pinned version.
 # The built-in cc-plugin-plan plugin stays switched off.
@@ -1058,9 +1058,9 @@ jq '. * {
   "permissions": { "defaultMode": "bypassPermissions" },
   "skipDangerousModePermissionPrompt": true,
   "modelSettings": {
-    "claude-opus-5-5": { "effortLevel": "high", "autoCompactWindow": 1000000 },
+    "claude-opus-5-6": { "effortLevel": "high", "autoCompactWindow": 1000000 },
     "claude-fable-5-2": { "autoCompactWindow": 1000000 },
-    "claude-sonnet-5-5": { "autoCompactWindow": 1000000 },
+    "claude-sonnet-5-6": { "autoCompactWindow": 1000000 },
     "claude-haiku-5-5": { "autoCompactWindow": 1000000 }
   },
   "enabledPlugins": {
